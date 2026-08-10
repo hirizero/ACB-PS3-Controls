@@ -7,6 +7,9 @@
 
 Native **AC Definitive Framework** ASI plugin that restores the classic **PlayStation 3 control scheme** for *Assassin's Creed Brotherhood* on PC.
 
+> [!NOTE]
+> **Tested & Verified:** Built and tested using the **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (`PluginLoader.asi`), but may also work using standard standalone **[Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader)** (`dinput8.dll`).
+
 ---
 
 ## 🎮 What It Does
@@ -24,20 +27,18 @@ This plugin hooks `XInputGetState` and `XInputGetStateEx` at the DirectX layer t
 
 ---
 
-## ⚡ Prerequisites & Requirements
+## ⚡ Prerequisites & Loader Options
 
-This plugin requires the following mod framework installed:
-
-1. **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (by HenryPDT)
+1. **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (by HenryPDT) - **(Recommended & Tested)**
    * The core mod framework and plugin loader (`PluginLoader.asi`) for *Assassin's Creed* PC games.
 2. **[Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader)** (by ThirteenAG)
-   * The `dinput8.dll` ASI loader used to inject `PluginLoader.asi`.
+   * Standalone `dinput8.dll` ASI loader (may also be used to load `.asi` plugins directly).
 
 ---
 
 ## 🚀 Installation
 
-1. Install **[AC-Definitive](https://github.com/HenryPDT/AC-Definitive)** into your game directory.
+1. Install **[AC-Definitive](https://github.com/HenryPDT/AC-Definitive)** or Ultimate ASI Loader into your game directory.
 2. Download **`ACB_PS3Controls_v1.0.0.zip`** from [Releases](../../releases).
 3. Extract into your *Assassin's Creed Brotherhood* root directory (where `ACBSP.exe` resides).
 4. Verify the file path:
