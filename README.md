@@ -67,5 +67,8 @@ cl /LD /O2 /Fe:ACB_PS3Controls.asi ACB_PS3Controls_Plugin.cpp /link /DLL user32.
 
 ---
 
-## 📄 License
-This project is licensed under the [MIT License](LICENSE).
+## 🤝 Credits & Disclosures
+
+* **Framework:** Built for [HenryPDT/AC-Definitive](https://github.com/HenryPDT/AC-Definitive).
+* **Development:** Written and compiled in C++ with assistance from the **Antigravity AI** pair-programming assistant.
+* **License:** [MIT License](LICENSE).
