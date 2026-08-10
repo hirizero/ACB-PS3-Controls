@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x86-brightgreen.svg)]()
 [![Game](https://img.shields.io/badge/Game-Assassin's%20Creed%20Brotherhood-red.svg)]()
+[![Framework](https://img.shields.io/badge/Framework-AC--Definitive-orange.svg)](https://github.com/HenryPDT/AC-Definitive)
 
 Native **AC Definitive Framework** ASI plugin that restores the classic **PlayStation 3 control scheme** for *Assassin's Creed Brotherhood* on PC.
 
@@ -23,11 +24,23 @@ This plugin hooks `XInputGetState` and `XInputGetStateEx` at the DirectX layer t
 
 ---
 
+## ⚡ Prerequisites & Requirements
+
+This plugin requires the following mod framework installed:
+
+1. **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (by HenryPDT)
+   * The core mod framework and plugin loader (`PluginLoader.asi`) for *Assassin's Creed* PC games.
+2. **[Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader)** (by ThirteenAG)
+   * The `dinput8.dll` ASI loader used to inject `PluginLoader.asi`.
+
+---
+
 ## 🚀 Installation
 
-1. Download **`ACB_PS3Controls_v1.0.0.zip`** from [Releases](../../releases).
-2. Extract into your *Assassin's Creed Brotherhood* root directory (where `ACBSP.exe` resides).
-3. Verify the file path:
+1. Install **[AC-Definitive](https://github.com/HenryPDT/AC-Definitive)** into your game directory.
+2. Download **`ACB_PS3Controls_v1.0.0.zip`** from [Releases](../../releases).
+3. Extract into your *Assassin's Creed Brotherhood* root directory (where `ACBSP.exe` resides).
+4. Verify the file path:
    ```
    Assassins Creed Brotherhood/
    └── scripts/
@@ -45,7 +58,7 @@ This plugin hooks `XInputGetState` and `XInputGetStateEx` at the DirectX layer t
 
 ### Build Steps:
 ```cmd
-git clone https://github.com/YourUsername/ACB-PS3-Controls.git
+git clone https://github.com/hirizero/ACB-PS3-Controls.git
 cd ACB-PS3-Controls/src
 call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars32.bat"
 cl /LD /O2 /Fe:ACB_PS3Controls.asi ACB_PS3Controls_Plugin.cpp /link /DLL user32.lib
