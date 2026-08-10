@@ -1,0 +1,57 @@
+# ACB PS3 Control Scheme Plugin
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x86-brightgreen.svg)]()
+[![Game](https://img.shields.io/badge/Game-Assassin's%20Creed%20Brotherhood-red.svg)]()
+
+Native **AC Definitive Framework** ASI plugin that restores the classic **PlayStation 3 control scheme** for *Assassin's Creed Brotherhood* on PC.
+
+---
+
+## 🎮 What It Does
+
+In *Assassin's Creed Brotherhood* on PC, controller remapping in the options menu is locked. The default Xbox 360 controller layout maps **High Profile / Parkour** to **Right Trigger (RT/R2)** and **Target Lock** to **Left Trigger (LT/L2)**.
+
+This plugin hooks `XInputGetState` and `XInputGetStateEx` at the DirectX layer to dynamically translate physical buttons to virtual states:
+
+| Physical Button Pressed | In-Game Action Triggered | Original PC Binding |
+| --- | --- | --- |
+| **Right Bumper (RB / R1)** | **Sprint / Parkour / High Profile** | Right Trigger (RT) |
+| **Right Trigger (RT / R2)** | **Secondary Weapon / Offhand** | Right Bumper (RB) |
+| **Left Bumper (LB / L1)** | **Target Lock / Precision** | Left Trigger (LT) |
+| **Left Trigger (LT / L2)** | **Camera Reset / Map** | Left Bumper (LB) |
+
+---
+
+## 🚀 Installation
+
+1. Download **`ACB_PS3Controls_v1.0.0.zip`** from [Releases](../../releases).
+2. Extract into your *Assassin's Creed Brotherhood* root directory (where `ACBSP.exe` resides).
+3. Verify the file path:
+   ```
+   Assassins Creed Brotherhood/
+   └── scripts/
+       └── plugins/
+           └── ACB_PS3Controls.asi
+   ```
+
+---
+
+## 🛠️ Compiling from Source
+
+### Prerequisites:
+* **Visual Studio 2022** (with C++ Desktop Development workload) or **MSVC Build Tools v17.x**.
+* **32-bit (x86) MSVC Compiler** (`cl.exe`).
+
+### Build Steps:
+```cmd
+git clone https://github.com/YourUsername/ACB-PS3-Controls.git
+cd ACB-PS3-Controls/src
+call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars32.bat"
+cl /LD /O2 /Fe:ACB_PS3Controls.asi ACB_PS3Controls_Plugin.cpp /link /DLL user32.lib
+```
+
+---
+
+## 📄 License
+This project is licensed under the [MIT License](LICENSE).
