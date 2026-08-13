@@ -21,20 +21,18 @@ Native **AC Definitive Framework** ASI plugins that restore the classic **PlaySt
 
 ---
 
-## 🎮 What It Does
+## 🎮 Changed Button Mappings
 
-In the original PC releases of *Assassin's Creed Brotherhood* and *Revelations*, controller remapping in the options menu is locked. The default Xbox 360 controller layout hardcodes **High Profile / Parkour** to **Right Trigger (RT/R2)** and **Target Lock** to **Left Trigger (LT/L2)**.
+These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer to swap the physical shoulder buttons back to the PS3 layout. Only the following 4 shoulder buttons are modified:
 
-These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer to dynamically translate physical buttons to virtual states:
-
-| Physical Button Pressed | In-Game Action Triggered | Original PC Binding |
+| Physical Controller Button | Action Triggered In-Game | Original PC Default Binding |
 | --- | --- | --- |
-| **Right Bumper (RB / R1)** | **Sprint / Parkour / High Profile** | Right Trigger (RT) |
-| **Right Trigger (RT / R2)** | **Secondary Weapon / Offhand / Bomb Throw** | Right Bumper (RB) |
-| **Left Bumper (LB / L1)** | **Target Lock / Precision** | Left Trigger (LT) |
-| **Left Trigger (LT / L2)** | **Camera Reset / Map / Head Look** | Left Bumper (LB) |
+| **Right Bumper (R1 / RB)** | **Sprint / Parkour / High Profile** | Right Trigger (R2 / RT) |
+| **Right Trigger (R2 / RT)** | **Secondary Weapon / Bomb Throw** | Right Bumper (R1 / RB) |
+| **Left Bumper (L1 / LB)** | **Target Lock** | Left Trigger (L2 / LT) |
+| **Left Trigger (L2 / LT)** | **Camera Reset / Map** | Left Bumper (L1 / LB) |
 
-*(Note: Eagle Sense in Revelations remains mapped to L3 Left Stick Click).*
+*(All other controller inputs—such as Face Buttons, D-Pad, Thumbsticks, and L3/R3 Click—remain 100% unchanged).*
 
 ---
 
@@ -81,8 +79,8 @@ Assassin's Creed Revelations/
 
 ### Build Steps:
 ```cmd
-git clone https://github.com/hirizero/ACB-PS3-Controls.git
-cd ACB-PS3-Controls/src
+git clone https://github.com/hirizero/AC-PS3-Controls.git
+cd AC-PS3-Controls/src
 call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars32.bat"
 
 :: Compile Brotherhood plugin:
