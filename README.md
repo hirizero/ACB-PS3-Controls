@@ -17,7 +17,7 @@ Native **AC Definitive Framework** ASI plugins that restore the classic **PlaySt
 | Game | Plugin File | Primary Feature Restored |
 | --- | --- | --- |
 | 🗡️ **Assassin's Creed Brotherhood** | `ACB_PS3Controls.asi` | R1 Sprint & High Profile / L1 Target Lock |
-| 🦅 **Assassin's Creed Revelations** | `ACR_PS3Controls.asi` | R1 Hookblade Sprint / L1 Target Lock & Eagle Sense |
+| 🦅 **Assassin's Creed Revelations** | `ACR_PS3Controls.asi` | R1 Hookblade Sprint / L1 Target Lock |
 
 ---
 
@@ -30,9 +30,11 @@ These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer 
 | Physical Button Pressed | In-Game Action Triggered | Original PC Binding |
 | --- | --- | --- |
 | **Right Bumper (RB / R1)** | **Sprint / Parkour / High Profile** | Right Trigger (RT) |
-| **Right Trigger (RT / R2)** | **Secondary Weapon / Bomb Throw** | Right Bumper (RB) |
+| **Right Trigger (RT / R2)** | **Secondary Weapon / Offhand / Bomb Throw** | Right Bumper (RB) |
 | **Left Bumper (LB / L1)** | **Target Lock / Precision** | Left Trigger (LT) |
-| **Left Trigger (LT / L2)** | **Camera Reset / Map / Eagle Sense** | Left Bumper (LB) |
+| **Left Trigger (LT / L2)** | **Camera Reset / Map / Head Look** | Left Bumper (LB) |
+
+*(Note: Eagle Sense in Revelations remains mapped to L3 Left Stick Click).*
 
 ---
 
