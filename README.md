@@ -1,8 +1,8 @@
-# Assassin's Creed PS3 Control Scheme Plugins (Brotherhood & Revelations)
+# AC-PS3-Controls: PlayStation 3 Control Scheme Plugins
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x86-brightgreen.svg)]()
-[![Game](https://img.shields.io/badge/Game-AC%20Brotherhood%20%26%20Revelations-red.svg)]()
+[![Game](https://img.shields.io/badge/Games-AC%20Brotherhood%20%26%20Revelations-red.svg)]()
 [![Framework](https://img.shields.io/badge/Framework-AC--Definitive-orange.svg)](https://github.com/HenryPDT/AC-Definitive)
 
 Native **AC Definitive Framework** ASI plugins that restore the classic **PlayStation 3 control scheme** for *Assassin's Creed Brotherhood* and *Assassin's Creed Revelations* on PC.
