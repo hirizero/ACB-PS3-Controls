@@ -8,20 +8,20 @@
 Native **AC Definitive Framework** ASI plugins that restore the classic **PlayStation 3 control scheme** for *Assassin's Creed Brotherhood* and *Assassin's Creed Revelations* on PC.
 
 > [!NOTE]
-> **Tested & Verified:** Built and tested using the **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (`PluginLoader.asi`), but also compatible with standard **[Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader)** (`dinput8.dll`). Works with both Steam and Ubisoft Connect releases!
+> **Tested & Verified:** Built and tested using the **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (`PluginLoader.asi`), but also compatible with standard **[Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader)** (`dinput8.dll`). Works with both Steam and Ubisoft Connect releases.
 
 ---
 
-## 🎯 Supported Games
+## Supported Games
 
 | Game | Plugin File | Primary Feature Restored |
 | --- | --- | --- |
-| 🗡️ **Assassin's Creed Brotherhood** | `ACB_PS3Controls.asi` | R1 Sprint & High Profile / L1 Target Lock |
-| 🦅 **Assassin's Creed Revelations** | `ACR_PS3Controls.asi` | R1 Hookblade Sprint / L1 Target Lock |
+| **Assassin's Creed Brotherhood** | `ACB_PS3Controls.asi` | R1 Sprint & High Profile / L1 Target Lock |
+| **Assassin's Creed Revelations** | `ACR_PS3Controls.asi` | R1 Hookblade Sprint / L1 Target Lock |
 
 ---
 
-## 🎮 Changed Button Mappings
+## Changed Button Mappings
 
 These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer to swap the physical shoulder buttons back to the PS3 layout. Only the following 4 shoulder buttons are modified:
 
@@ -36,7 +36,7 @@ These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer 
 
 ---
 
-## ⚡ Prerequisites & Loader Options
+## Prerequisites & Loader Options
 
 1. **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (by HenryPDT) - **(Recommended & Tested)**
    * Core mod framework and plugin loader (`PluginLoader.asi`) for *Assassin's Creed* PC games.
@@ -45,7 +45,7 @@ These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer 
 
 ---
 
-## 🚀 Installation
+## Installation
 
 1. Install **[AC-Definitive](https://github.com/HenryPDT/AC-Definitive)** or Ultimate ASI Loader into your game directory.
 2. Download the latest release from [Releases](../../releases).
@@ -67,11 +67,11 @@ Assassin's Creed Revelations/
         └── ACR_PS3Controls.asi
 ```
 
-4. Launch the game! The PS3 control scheme will automatically be active.
+4. Launch the game. The PS3 control scheme will automatically be active.
 
 ---
 
-## 🛠️ Compiling from Source
+## Compiling from Source
 
 ### Prerequisites:
 * **Visual Studio 2022** (with C++ Desktop Development workload) or **MSVC Build Tools v17.x**.
@@ -92,7 +92,7 @@ cl /LD /O2 /Fe:ACR_PS3Controls.asi ACR_PS3Controls_Plugin.cpp /link /DLL user32.
 
 ---
 
-## 🤝 Credits & Disclosures
+## Credits & Disclosures
 
 * **Framework:** Built for [HenryPDT/AC-Definitive](https://github.com/HenryPDT/AC-Definitive).
 * **Development:** Written and compiled in C++ with assistance from the **Antigravity AI** pair-programming assistant.
