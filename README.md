@@ -1,5 +1,6 @@
 # AC-PS3-Controls: PlayStation 3 Control Scheme Plugins
 
+[![Build and Release](https://github.com/hirizero/AC-PS3-Controls/actions/workflows/build.yml/badge.svg)](https://github.com/hirizero/AC-PS3-Controls/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x86-brightgreen.svg)]()
 [![Game](https://img.shields.io/badge/Games-AC%20Brotherhood%20%26%20Revelations-red.svg)]()
@@ -73,21 +74,49 @@ Assassin's Creed Revelations/
 
 ## Compiling from Source
 
-### Prerequisites:
-* **Visual Studio 2022** (with C++ Desktop Development workload) or **MSVC Build Tools v17.x**.
-* **32-bit (x86) MSVC Compiler** (`cl.exe`).
+The repository is completely self-contained and requires no external SDK dependencies.
 
-### Build Steps:
+### Prerequisites:
+* **Visual Studio 2022** (with C++ Desktop Development workload) or **MSVC Build Tools v17.x** (32-bit x86).
+* Optional: **CMake 3.15+**.
+
+### Method 1: 1-Click Build Script (Recommended)
+Simply clone the repository and run `build.bat`:
 ```cmd
 git clone https://github.com/hirizero/AC-PS3-Controls.git
-cd AC-PS3-Controls/src
-call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars32.bat"
+cd AC-PS3-Controls
+build.bat
+```
+Output binaries will be placed in the `bin/` folder.
 
-:: Compile Brotherhood plugin:
-cl /LD /O2 /Fe:ACB_PS3Controls.asi ACB_PS3Controls_Plugin.cpp /link /DLL user32.lib
+### Method 2: CMake
+```cmd
+mkdir build && cd build
+cmake .. -A Win32
+cmake --build . --config Release
+```
 
-:: Compile Revelations plugin:
-cl /LD /O2 /Fe:ACR_PS3Controls.asi ACR_PS3Controls_Plugin.cpp /link /DLL user32.lib
+---
+
+## Repository Structure
+
+```
+AC-PS3-Controls/
+├── .github/
+│   └── workflows/
+│       └── build.yml               # Automated CI build and release packaging
+├── .gitignore                      # Ignore build artifacts (*.obj, *.asi, *.lib)
+├── CMakeLists.txt                  # Cross-IDE CMake configuration (32-bit x86)
+├── build.bat                       # 1-click MSVC compilation script
+├── include/
+│   └── IPlugin.h                   # Vendored AC-Definitive plugin API interface
+├── src/
+│   ├── Common/
+│   │   └── XInputHook.hpp          # Shared XInput trampoline hook & remapping engine
+│   ├── ACB_PS3Controls_Plugin.cpp  # AC Brotherhood plugin entry point
+│   └── ACR_PS3Controls_Plugin.cpp  # AC Revelations plugin entry point
+├── LICENSE
+└── README.md
 ```
 
 ---
