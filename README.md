@@ -30,7 +30,7 @@ These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer 
 | **Right Bumper (R1 / RB)** | **Sprint / Parkour / High Profile** | Right Trigger (R2 / RT) |
 | **Right Trigger (R2 / RT)** | **Secondary Weapon / Bomb Throw** | Right Bumper (R1 / RB) |
 | **Left Bumper (L1 / LB)** | **Target Lock** | Left Trigger (L2 / LT) |
-| **Left Trigger (L2 / LT)** | **Camera Reset / Map** | Left Bumper (L1 / LB) |
+| **Left Trigger (L2 / LT)** | **Camera Reset / Center Camera** | Left Bumper (L1 / LB) |
 
 *(All other controller inputs—such as Face Buttons, D-Pad, Thumbsticks, and L3/R3 Click—remain 100% unchanged).*
 
