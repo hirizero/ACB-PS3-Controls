@@ -14,11 +14,11 @@ Native ASI plugins that restore the classic **PlayStation 3 control scheme** for
 
 ## Supported Games
 
-| Game | Architecture | Plugin File | Primary Feature Restored |
+| Game | Architecture | Plugin File | Recommended Loader |
 | --- | --- | --- | --- |
-| **Assassin's Creed Brotherhood** | 32-bit (x86) | `ACB_PS3Controls.asi` | R1 Sprint & High Profile / L1 Target Lock |
-| **Assassin's Creed Revelations** | 32-bit (x86) | `ACR_PS3Controls.asi` | R1 Hookblade Sprint / L1 Target Lock |
-| **Assassin's Creed III Remastered** | 64-bit (x64) | `AC3R_PS3Controls.asi` | R1 Free Run & High Profile / L1 Manual Aim |
+| **Assassin's Creed Brotherhood** | 32-bit (x86) | `ACB_PS3Controls.asi` | [AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive) (`PluginLoader.asi`) |
+| **Assassin's Creed Revelations** | 32-bit (x86) | `ACR_PS3Controls.asi` | [AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive) (`PluginLoader.asi`) |
+| **Assassin's Creed III Remastered** | 64-bit (x64) | `AC3R_PS3Controls.asi` | [Ultimate ASI Loader x64](https://github.com/ThirteenAG/Ultimate-ASI-Loader) (`dinput8.dll`) |
 
 ---
 
@@ -37,12 +37,12 @@ These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX / IAT 
 
 ---
 
-## Prerequisites & Loader Options
+## Prerequisites & Loaders
 
-1. **[Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader)** (by ThirteenAG)
-   * Standalone `dinput8.dll` ASI loader (supports 32-bit and 64-bit games).
-2. **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (by HenryPDT)
-   * Core mod framework and plugin loader for legacy Assassin's Creed games.
+1. **[AC-Definitive Framework](https://github.com/HenryPDT/AC-Definitive)** (by HenryPDT) - **Recommended for AC Brotherhood & Revelations**
+   * Core mod framework and plugin loader (`PluginLoader.asi`) for legacy 32-bit AC games.
+2. **[Ultimate ASI Loader (x64)](https://github.com/ThirteenAG/Ultimate-ASI-Loader)** (by ThirteenAG) - **Recommended for AC3 Remastered**
+   * Standalone 64-bit `dinput8.dll` ASI loader.
 
 ---
 
