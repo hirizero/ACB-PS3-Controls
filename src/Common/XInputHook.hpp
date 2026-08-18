@@ -4,8 +4,25 @@
 #include <xinput.h>
 #include <stdio.h>
 #include <cstdint>
+#include <atomic>
 
 namespace PS3Controls {
+
+inline void Log(const char* format, ...) {
+    char buffer[512];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+
+    FILE* f = nullptr;
+    fopen_s(&f, "AC3R_PS3Controls.log", "a");
+    if (f) {
+        fprintf(f, "%s\n", buffer);
+        fclose(f);
+    }
+    OutputDebugStringA(buffer);
+}
 
 // XInput structures and typedefs
 typedef DWORD (WINAPI *FnXInputGetState)(DWORD dwUserIndex, XINPUT_STATE* pState);
@@ -18,10 +35,10 @@ typedef struct _XINPUT_STATE_EX {
 
 typedef DWORD (WINAPI *FnXInputGetStateEx)(DWORD dwUserIndex, XINPUT_STATE_EX* pStateEx);
 
-// Trampoline buffers (64 bytes aligned for x86 & x64)
-alignas(16) static BYTE g_TrampolineGetState[64] = {0};
-alignas(16) static BYTE g_TrampolineGetStateEx[64] = {0};
-static bool g_HooksInstalled = false;
+// Pointers for original functions (IAT or Trampoline)
+static FnXInputGetState g_pfnOrigXInputGetState = nullptr;
+static FnXInputGetStateEx g_pfnOrigXInputGetStateEx = nullptr;
+static std::atomic<bool> g_HooksInstalled{false};
 
 // Swapping logic for XInput: Restores classic PlayStation 3 shoulder button layout
 inline void SwapGamepadState(XINPUT_GAMEPAD* pGamepad) {
@@ -55,8 +72,7 @@ inline void SwapGamepadState(XINPUT_GAMEPAD* pGamepad) {
 }
 
 inline DWORD WINAPI HookedXInputGetState(DWORD dwUserIndex, XINPUT_STATE* pState) {
-    FnXInputGetState fnReal = (FnXInputGetState)(void*)g_TrampolineGetState;
-    DWORD result = fnReal(dwUserIndex, pState);
+    DWORD result = g_pfnOrigXInputGetState ? g_pfnOrigXInputGetState(dwUserIndex, pState) : ERROR_DEVICE_NOT_CONNECTED;
     if (result == ERROR_SUCCESS && pState) {
         SwapGamepadState(&pState->Gamepad);
     }
@@ -64,8 +80,7 @@ inline DWORD WINAPI HookedXInputGetState(DWORD dwUserIndex, XINPUT_STATE* pState
 }
 
 inline DWORD WINAPI HookedXInputGetStateEx(DWORD dwUserIndex, XINPUT_STATE_EX* pStateEx) {
-    FnXInputGetStateEx fnReal = (FnXInputGetStateEx)(void*)g_TrampolineGetStateEx;
-    DWORD result = fnReal(dwUserIndex, pStateEx);
+    DWORD result = g_pfnOrigXInputGetStateEx ? g_pfnOrigXInputGetStateEx(dwUserIndex, pStateEx) : ERROR_DEVICE_NOT_CONNECTED;
     if (result == ERROR_SUCCESS && pStateEx) {
         SwapGamepadState(&pStateEx->Gamepad);
     }
@@ -73,60 +88,76 @@ inline DWORD WINAPI HookedXInputGetStateEx(DWORD dwUserIndex, XINPUT_STATE_EX* p
 }
 
 #ifdef _WIN64
-// 64-bit absolute jump hook helper (14 bytes: FF 25 00 00 00 00 [64-bit address])
-inline void WriteAbsoluteJmp64(void* pSrc, void* pDest) {
-    BYTE code[14];
-    code[0] = 0xFF;
-    code[1] = 0x25;
-    *(DWORD*)&code[2] = 0x00000000;
-    *(uintptr_t*)&code[6] = (uintptr_t)pDest;
+// Non-invasive IAT Hooking for 64-bit executables (ACIII.exe, ACLiberation.exe)
+inline bool HookModuleIAT(HMODULE hModule, const char* targetDllName, const char* funcName, WORD ordinal, void* pNewFunc, void** ppOldFunc) {
+    if (!hModule || !targetDllName || !pNewFunc) return false;
 
-    DWORD oldProtect;
-    VirtualProtect(pSrc, 14, PAGE_EXECUTE_READWRITE, &oldProtect);
-    memcpy(pSrc, code, 14);
-    VirtualProtect(pSrc, 14, oldProtect, &oldProtect);
-}
+    BYTE* pBase = (BYTE*)hModule;
+    PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)pBase;
+    if (pDos->e_magic != IMAGE_DOS_SIGNATURE) return false;
 
-inline bool CreateTrampolineHook(void* pTarget, void* pHook, BYTE* pTrampolineBuf) {
-    if (!pTarget || !pHook || !pTrampolineBuf) return false;
+    PIMAGE_NT_HEADERS pNt = (PIMAGE_NT_HEADERS)(pBase + pDos->e_lfanew);
+    if (pNt->Signature != IMAGE_NT_SIGNATURE) return false;
 
-    // Standard x64 prologues for xinput1_3 / xinput1_4 are >= 16 bytes
-    const size_t stolenLen = 16;
+    IMAGE_DATA_DIRECTORY importDir = pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    if (importDir.Size == 0 || importDir.VirtualAddress == 0) return false;
 
-    DWORD oldProtect;
-    if (!VirtualProtect(pTrampolineBuf, 64, PAGE_EXECUTE_READWRITE, &oldProtect)) return false;
+    PIMAGE_IMPORT_DESCRIPTOR pImport = (PIMAGE_IMPORT_DESCRIPTOR)(pBase + importDir.VirtualAddress);
 
-    // Copy stolen bytes
-    memcpy(pTrampolineBuf, pTarget, stolenLen);
+    for (; pImport->Name; ++pImport) {
+        const char* dllName = (const char*)(pBase + pImport->Name);
+        if (_stricmp(dllName, targetDllName) == 0) {
+            PIMAGE_THUNK_DATA pOriginalFirstThunk = (PIMAGE_THUNK_DATA)(pBase + pImport->OriginalFirstThunk);
+            PIMAGE_THUNK_DATA pFirstThunk = (PIMAGE_THUNK_DATA)(pBase + pImport->FirstThunk);
 
-    // Append jump back to original function + stolenLen
-    WriteAbsoluteJmp64(pTrampolineBuf + stolenLen, (BYTE*)pTarget + stolenLen);
+            for (; pOriginalFirstThunk->u1.AddressOfData; ++pOriginalFirstThunk, ++pFirstThunk) {
+                bool match = false;
+                if (IMAGE_SNAP_BY_ORDINAL(pOriginalFirstThunk->u1.Ordinal)) {
+                    if (ordinal != 0 && IMAGE_ORDINAL(pOriginalFirstThunk->u1.Ordinal) == ordinal) {
+                        match = true;
+                    }
+                } else if (funcName) {
+                    PIMAGE_IMPORT_BY_NAME pImportByName = (PIMAGE_IMPORT_BY_NAME)(pBase + pOriginalFirstThunk->u1.AddressOfData);
+                    if (strcmp((char*)pImportByName->Name, funcName) == 0) {
+                        match = true;
+                    }
+                }
 
-    // Overwrite target function with jump to hook
-    WriteAbsoluteJmp64(pTarget, pHook);
-
-    return true;
+                if (match) {
+                    DWORD oldProtect;
+                    if (VirtualProtect(&pFirstThunk->u1.Function, sizeof(uintptr_t), PAGE_EXECUTE_READWRITE, &oldProtect)) {
+                        if (ppOldFunc && *ppOldFunc == nullptr) {
+                            *ppOldFunc = (void*)pFirstThunk->u1.Function;
+                        }
+                        pFirstThunk->u1.Function = (uintptr_t)pNewFunc;
+                        VirtualProtect(&pFirstThunk->u1.Function, sizeof(uintptr_t), oldProtect, &oldProtect);
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
 }
 #else
-// 32-bit x86 relative jump hook helper (5 bytes: E9 [rel32])
-inline bool CreateTrampolineHook(void* pTarget, void* pHook, BYTE* pTrampolineBuf) {
+// 32-bit x86 relative jump trampoline hook (for ACB and ACR)
+alignas(16) static BYTE g_TrampolineGetState[32] = {0};
+alignas(16) static BYTE g_TrampolineGetStateEx[32] = {0};
+
+inline bool CreateTrampolineHook32(void* pTarget, void* pHook, BYTE* pTrampolineBuf) {
     if (!pTarget || !pHook || !pTrampolineBuf) return false;
 
     DWORD dwOldProtect;
     if (!VirtualProtect(pTarget, 5, PAGE_EXECUTE_READWRITE, &dwOldProtect)) return false;
     if (!VirtualProtect(pTrampolineBuf, 32, PAGE_EXECUTE_READWRITE, &dwOldProtect)) return false;
 
-    // Copy first 5 bytes of original function to trampoline buffer
     memcpy(pTrampolineBuf, pTarget, 5);
-
-    // Append JMP back to original function + 5
     pTrampolineBuf[5] = 0xE9; // JMP rel32
     DWORD relBack = ((DWORD)pTarget + 5) - ((DWORD)pTrampolineBuf + 5 + 5);
     *(DWORD*)(pTrampolineBuf + 6) = relBack;
 
-    // Write JMP from original function to our hook
     BYTE* pSrc = (BYTE*)pTarget;
-    pSrc[0] = 0xE9; // JMP rel32
+    pSrc[0] = 0xE9;
     DWORD relHook = (DWORD)pHook - ((DWORD)pTarget + 5);
     *(DWORD*)(pSrc + 1) = relHook;
 
@@ -136,24 +167,61 @@ inline bool CreateTrampolineHook(void* pTarget, void* pHook, BYTE* pTrampolineBu
 #endif
 
 inline void InstallXInputHooks() {
-    if (g_HooksInstalled) return;
+    bool expected = false;
+    if (!g_HooksInstalled.compare_exchange_strong(expected, true)) {
+        return;
+    }
 
-    HMODULE hXInput = GetModuleHandleA("xinput1_4.dll");
-    if (!hXInput) hXInput = GetModuleHandleA("xinput1_3.dll");
+    Log("[AC3R PS3Controls] Initializing input hooks...");
+
+#ifdef _WIN64
+    HMODULE hMainExe = GetModuleHandle(NULL);
+    Log("[AC3R PS3Controls] Main executable module base: %p", (void*)hMainExe);
+
+    // 1. Hook ACIII.exe's IAT for XINPUT1_3.dll (Ordinal 2 = XInputGetState)
+    bool hookedState = HookModuleIAT(hMainExe, "XINPUT1_3.dll", "XInputGetState", 2, (void*)HookedXInputGetState, (void**)&g_pfnOrigXInputGetState);
+    if (!hookedState) {
+        hookedState = HookModuleIAT(hMainExe, "xinput1_3.dll", "XInputGetState", 2, (void*)HookedXInputGetState, (void**)&g_pfnOrigXInputGetState);
+    }
+    Log("[AC3R PS3Controls] IAT Hook XInputGetState: %s (Original: %p)", hookedState ? "SUCCESS" : "NOT FOUND", (void*)g_pfnOrigXInputGetState);
+
+    // 2. Hook ACIII.exe's IAT for Ordinal 100 (XInputGetStateEx) if present
+    bool hookedStateEx = HookModuleIAT(hMainExe, "XINPUT1_3.dll", "XInputGetStateEx", 100, (void*)HookedXInputGetStateEx, (void**)&g_pfnOrigXInputGetStateEx);
+    if (!hookedStateEx) {
+        hookedStateEx = HookModuleIAT(hMainExe, "xinput1_3.dll", "XInputGetStateEx", 100, (void*)HookedXInputGetStateEx, (void**)&g_pfnOrigXInputGetStateEx);
+    }
+    Log("[AC3R PS3Controls] IAT Hook XInputGetStateEx: %s (Original: %p)", hookedStateEx ? "SUCCESS" : "NOT FOUND", (void*)g_pfnOrigXInputGetStateEx);
+
+    // Fallback: If not found in IAT, locate directly in loaded xinput1_3 module
+    if (!g_pfnOrigXInputGetState) {
+        HMODULE hXInput = GetModuleHandleA("xinput1_3.dll");
+        if (hXInput) {
+            g_pfnOrigXInputGetState = (FnXInputGetState)GetProcAddress(hXInput, "XInputGetState");
+            if (!g_pfnOrigXInputGetState) g_pfnOrigXInputGetState = (FnXInputGetState)GetProcAddress(hXInput, (LPCSTR)2);
+            g_pfnOrigXInputGetStateEx = (FnXInputGetStateEx)GetProcAddress(hXInput, (LPCSTR)100);
+        }
+    }
+
+    Log("[AC3R PS3Controls] 64-bit initialization completed successfully.");
+#else
+    HMODULE hXInput = GetModuleHandleA("xinput1_3.dll");
+    if (!hXInput) hXInput = GetModuleHandleA("xinput1_4.dll");
     if (!hXInput) hXInput = GetModuleHandleA("xinput9_1_0.dll");
-    if (!hXInput) hXInput = LoadLibraryA("xinput1_4.dll");
     if (!hXInput) hXInput = LoadLibraryA("xinput1_3.dll");
+    if (!hXInput) hXInput = LoadLibraryA("xinput1_4.dll");
     if (!hXInput) hXInput = LoadLibraryA("xinput9_1_0.dll");
 
     if (hXInput) {
         void* pGetState = (void*)GetProcAddress(hXInput, "XInputGetState");
         void* pGetStateEx = (void*)GetProcAddress(hXInput, (LPCSTR)100);
 
-        if (pGetState) CreateTrampolineHook(pGetState, (void*)HookedXInputGetState, g_TrampolineGetState);
-        if (pGetStateEx) CreateTrampolineHook(pGetStateEx, (void*)HookedXInputGetStateEx, g_TrampolineGetStateEx);
+        g_pfnOrigXInputGetState = (FnXInputGetState)(void*)g_TrampolineGetState;
+        g_pfnOrigXInputGetStateEx = (FnXInputGetStateEx)(void*)g_TrampolineGetStateEx;
 
-        g_HooksInstalled = true;
+        if (pGetState) CreateTrampolineHook32(pGetState, (void*)HookedXInputGetState, g_TrampolineGetState);
+        if (pGetStateEx) CreateTrampolineHook32(pGetStateEx, (void*)HookedXInputGetStateEx, g_TrampolineGetStateEx);
     }
+#endif
 }
 
 } // namespace PS3Controls
