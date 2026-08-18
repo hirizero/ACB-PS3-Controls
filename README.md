@@ -24,12 +24,12 @@ Native ASI plugins that restore the classic **PlayStation 3 control scheme** for
 
 ## Changed Button Mappings
 
-These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer with zero input latency to swap the physical shoulder buttons back to the PS3 layout. Only the following 4 shoulder buttons are modified:
+These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX / IAT layer with zero input latency to swap the physical shoulder buttons back to the PS3 layout. Only the following 4 shoulder buttons are modified:
 
 | Physical Controller Button | Action Triggered In-Game | Original PC Default Binding |
 | --- | --- | --- |
 | **Right Bumper (R1 / RB)** | **Sprint / High Profile / Free Run** | Right Trigger (R2 / RT) |
-| **Right Trigger (R2 / RT)** | **Secondary Weapon / Tool Action / Bomb Throw** | Right Bumper (R1 / RB) |
+| **Right Trigger (R2 / RT)** | **Secondary Weapon / Tool Action / Quick-Shoot** | Right Bumper (R1 / RB) |
 | **Left Bumper (L1 / LB)** | **Target Lock / Manual Aim** | Left Trigger (L2 / LT) |
 | **Left Trigger (L2 / LT)** | **Camera Reset / Center Camera / Weapon Wheel** | Left Bumper (L1 / LB) |
 
@@ -48,11 +48,10 @@ These plugins hook `XInputGetState` and `XInputGetStateEx` at the DirectX layer 
 
 ## Installation
 
-1. Install Ultimate ASI Loader (`dinput8.dll`) or AC-Definitive into your game directory.
-2. Download the latest release from [Releases](../../releases).
-3. Copy the appropriate plugin into your game directory:
+Download the standalone `.asi` plugin for your specific game directly from [Releases](../../releases):
 
 ### For Assassin's Creed Brotherhood:
+Download `ACB_PS3Controls.asi` and copy to:
 ```
 Assassins Creed Brotherhood/
 └── scripts/
@@ -61,6 +60,7 @@ Assassins Creed Brotherhood/
 ```
 
 ### For Assassin's Creed Revelations:
+Download `ACR_PS3Controls.asi` and copy to:
 ```
 Assassin's Creed Revelations/
 └── scripts/
@@ -69,14 +69,13 @@ Assassin's Creed Revelations/
 ```
 
 ### For Assassin's Creed III Remastered:
+Download `AC3R_PS3Controls.asi` and copy to:
 ```
 Assassin's Creed III Remastered/
 ├── AC3R_PS3Controls.asi
 └── dinput8.dll
 ```
-*(Can be placed in root folder next to `dinput8.dll` or inside `plugins/` / `scripts/`)*.
-
-4. Launch the game. The PS3 control scheme will automatically be active.
+*(Place directly into root folder next to `dinput8.dll`)*.
 
 ---
 
@@ -126,7 +125,7 @@ AC-PS3-Controls/
 │   └── IPlugin.h                   # Vendored AC-Definitive plugin API interface
 ├── src/
 │   ├── Common/
-│   │   └── XInputHook.hpp          # Cross-architecture XInput trampoline hook & remapping engine
+│   │   └── XInputHook.hpp          # Cross-architecture XInput hooking engine
 │   ├── ACB_PS3Controls_Plugin.cpp  # AC Brotherhood plugin entry point (x86)
 │   ├── ACR_PS3Controls_Plugin.cpp  # AC Revelations plugin entry point (x86)
 │   └── AC3R_PS3Controls_Plugin.cpp # AC3 Remastered plugin entry point (x64)
