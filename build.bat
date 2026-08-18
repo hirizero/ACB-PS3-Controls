@@ -2,12 +2,8 @@
 setlocal enabledelayedexpansion
 
 echo ========================================================
-echo Building AC-PS3-Controls Plugins (x86 Release)
+echo Building AC-PS3-Controls Plugins
 echo ========================================================
-
-:: Check if cl.exe is already in PATH
-where cl.exe >nul 2>&1
-if %ERRORLEVEL% equ 0 goto COMPILE
 
 :: Try locating VS2022 / BuildTools using vswhere
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -19,41 +15,50 @@ if exist "%VSWHERE%" (
 
 if defined VS_PATH (
     if exist "%VS_PATH%\VC\Auxiliary\Build\vcvars32.bat" (
-        call "%VS_PATH%\VC\Auxiliary\Build\vcvars32.bat" >nul
-        goto COMPILE
+        set "VCVARS32=%VS_PATH%\VC\Auxiliary\Build\vcvars32.bat"
+        set "VCVARS64=%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
+        goto FOUND_VC
     )
 )
 
-:: Fallback standard paths
 if exist "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars32.bat" (
-    call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars32.bat" >nul
-    goto COMPILE
+    set "VCVARS32=%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars32.bat"
+    set "VCVARS64=%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+    goto FOUND_VC
 )
 if exist "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars32.bat" (
-    call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars32.bat" >nul
-    goto COMPILE
+    set "VCVARS32=%ProgramFiles(x86)%\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars32.bat"
+    set "VCVARS64=%ProgramFiles(x86)%\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+    goto FOUND_VC
 )
 
-echo [ERROR] Could not locate MSVC x86 build environment.
-echo Please run this script inside 'x86 Native Tools Command Prompt for VS 2022'.
+echo [ERROR] Could not locate MSVC build environment.
 exit /b 1
 
-:COMPILE
+:FOUND_VC
 if not exist "bin" mkdir "bin"
 
 echo.
-echo [1/2] Compiling Assassin's Creed Brotherhood Plugin (ACB_PS3Controls.asi)...
-cl /nologo /LD /O2 /std:c++17 /W3 /Gy /I"include" "src\ACB_PS3Controls_Plugin.cpp" /Fe:"bin\ACB_PS3Controls.asi" /link /DLL /OPT:REF /OPT:ICF user32.lib
+echo [1/3] Compiling Assassin's Creed Brotherhood Plugin (x86: ACB_PS3Controls.asi)...
+cmd.exe /c call "%VCVARS32%" ^>nul ^&^& cl /nologo /LD /O2 /std:c++17 /W3 /Gy /Iinclude src\ACB_PS3Controls_Plugin.cpp /Fe:bin\ACB_PS3Controls.asi /link /DLL /OPT:REF /OPT:ICF user32.lib
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to compile ACB_PS3Controls.asi
     exit /b 1
 )
 
 echo.
-echo [2/2] Compiling Assassin's Creed Revelations Plugin (ACR_PS3Controls.asi)...
-cl /nologo /LD /O2 /std:c++17 /W3 /Gy /I"include" "src\ACR_PS3Controls_Plugin.cpp" /Fe:"bin\ACR_PS3Controls.asi" /link /DLL /OPT:REF /OPT:ICF user32.lib
+echo [2/3] Compiling Assassin's Creed Revelations Plugin (x86: ACR_PS3Controls.asi)...
+cmd.exe /c call "%VCVARS32%" ^>nul ^&^& cl /nologo /LD /O2 /std:c++17 /W3 /Gy /Iinclude src\ACR_PS3Controls_Plugin.cpp /Fe:bin\ACR_PS3Controls.asi /link /DLL /OPT:REF /OPT:ICF user32.lib
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to compile ACR_PS3Controls.asi
+    exit /b 1
+)
+
+echo.
+echo [3/3] Compiling Assassin's Creed III Remastered Plugin (x64: AC3R_PS3Controls.asi)...
+cmd.exe /c call "%VCVARS64%" ^>nul ^&^& cl /nologo /LD /O2 /std:c++17 /W3 /Gy /Iinclude src\AC3R_PS3Controls_Plugin.cpp /Fe:bin\AC3R_PS3Controls.asi /link /DLL /OPT:REF /OPT:ICF user32.lib
+if %ERRORLEVEL% neq 0 (
+    echo [ERROR] Failed to compile AC3R_PS3Controls.asi
     exit /b 1
 )
 
@@ -63,7 +68,8 @@ del /q *.obj *.exp *.lib 2>nul
 echo.
 echo ========================================================
 echo Build Successful! Output binaries saved in 'bin/':
-echo   - bin\ACB_PS3Controls.asi
-echo   - bin\ACR_PS3Controls.asi
+echo   - bin\ACB_PS3Controls.asi  (32-bit x86)
+echo   - bin\ACR_PS3Controls.asi  (32-bit x86)
+echo   - bin\AC3R_PS3Controls.asi (64-bit x64)
 echo ========================================================
 exit /b 0
